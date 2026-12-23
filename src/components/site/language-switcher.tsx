@@ -20,6 +20,7 @@ export function LanguageSwitcher({ lang, label }: { lang: Locale; label: string 
   }, []);
 
   function choose(l: Locale) {
+    // eslint-disable-next-line react-hooks/immutability -- setting a cookie in an event handler
     document.cookie = `${LOCALE_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
     const rest = pathname.replace(/^\/(en|rw|fr)(?=\/|$)/, "");
     setOpen(false);

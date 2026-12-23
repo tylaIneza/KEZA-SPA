@@ -107,7 +107,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       {/* ── Introduction ── */}
       <section className="container-x grid gap-12 py-24 lg:grid-cols-2 lg:items-center">
         <div className="relative mx-auto w-full max-w-sm lg:max-w-none">
-          <Image src="/brand/logo.png" alt="KEZA SPA — Massage & Wellness" width={920} height={444} className="h-auto w-full max-w-md" />
+          <Image src={settings.logoUrl ?? "/brand/logo.png"} alt={`${settings.businessName} — ${settings.businessCategory}`} width={920} height={444} className="h-auto w-full max-w-md" />
         </div>
         <div>
           <SectionHeading eyebrow="KEZA SPA" title={t.home.introTitle} />

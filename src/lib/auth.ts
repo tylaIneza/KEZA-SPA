@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import bcrypt from "bcryptjs";
 import { db } from "./db";
 import type { AdminRole } from "@/generated/prisma/client";
@@ -51,7 +52,10 @@ export async function login(emailRaw: string, password: string): Promise<LoginRe
 
   const token = randomBytes(32).toString("base64url");
   const h = await headers();
+  await db.adminSession.deleteMany({ where: { expiresAt: { lt: new Date() } } });
+  // Update the user first: locking the parent row before inserting the child avoids deadlocks between sign-ins
   await db.$transaction([
+    db.adminUser.update({ where: { id: user.id }, data: { failedLogins: 0, lockedUntil: null, lastLoginAt: new Date() } }),
     db.adminSession.create({
       data: {
         id: sha256(token),
@@ -61,8 +65,6 @@ export async function login(emailRaw: string, password: string): Promise<LoginRe
         userAgent: h.get("user-agent")?.slice(0, 255) ?? null,
       },
     }),
-    db.adminUser.update({ where: { id: user.id }, data: { failedLogins: 0, lockedUntil: null, lastLoginAt: new Date() } }),
-    db.adminSession.deleteMany({ where: { expiresAt: { lt: new Date() } } }),
   ]);
 
   (await cookies()).set(SESSION_COOKIE, token, {
@@ -85,6 +87,7 @@ export async function logout() {
 export type AdminUserInfo = { id: string; name: string; email: string; role: AdminRole };
 
 export async function getAdmin(): Promise<AdminUserInfo | null> {
+  await connection(); // never prerender or prefetch signed-in content; it is always rendered for a real request
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token || token.length > 100) return null;
   const session = await db.adminSession.findUnique({

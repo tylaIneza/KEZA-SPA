@@ -22,7 +22,7 @@ export function SiteFooter({ lang, t, settings }: { lang: Locale; t: Dictionary;
       <div className="gold-rule absolute inset-x-0 top-0" />
       <div className="container-x grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
         <div>
-          <Image src="/brand/logo.png" alt={settings.businessName} width={230} height={115} className="h-auto w-48" />
+          <Image src={settings.logoUrl ?? "/brand/logo.png"} alt={settings.businessName} width={230} height={115} className="h-auto w-48" />
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-mist">{t.footer.about}</p>
           {socials.length > 0 && (
             <div className="mt-6 flex gap-2">

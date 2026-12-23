@@ -101,6 +101,7 @@ export function BookingWizard(p: Props) {
   useEffect(() => {
     if (!serviceId || !loc || !date) return;
     const ctrl = new AbortController();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- old slots must disappear before the new request
     setLoadingSlots(true);
     setSlots(null);
     setTime(null);
@@ -111,7 +112,9 @@ export function BookingWizard(p: Props) {
         setSlots(Array.isArray(j.slots) ? j.slots : []);
       })
       .catch(() => {})
-      .finally(() => setLoadingSlots(false));
+      .finally(() => {
+        if (!ctrl.signal.aborted) setLoadingSlots(false);
+      });
     return () => ctrl.abort();
   }, [serviceId, loc, date, reloadKey]);
 

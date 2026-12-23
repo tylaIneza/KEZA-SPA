@@ -90,6 +90,7 @@ export async function getDictionary(locale: Locale): Promise<Dictionary> {
   const dict = structuredClone(base[locale] ?? en);
   const overrides = await db.contentBlock.findMany({ where: { locale } });
   for (const o of overrides) setPath(dict as unknown as Record<string, unknown>, o.key, o.value);
+  dict.common.currency = (await getSettings()).currency; // one currency label everywhere, set in Settings
   return dict;
 }
 

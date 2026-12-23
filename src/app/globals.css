@@ -86,6 +86,20 @@ body {
   }
 }
 
+/* ── Admin dashboard ── */
+@layer components {
+  .a-card { @apply rounded-xl border border-line bg-charcoal p-5; }
+  .a-field { @apply block w-full rounded-lg border border-line bg-ink px-3 py-2.5 text-sm text-white placeholder:text-neutral-500 focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold; }
+  .a-btn { @apply inline-flex min-h-10 cursor-pointer items-center justify-center rounded-lg border border-line px-4 text-sm text-neutral-200 transition hover:border-gold hover:text-white disabled:opacity-50; }
+  .a-btn-gold { @apply inline-flex min-h-10 cursor-pointer items-center justify-center rounded-lg border border-gold bg-gold px-4 text-sm font-medium text-ink transition hover:bg-gold-light disabled:opacity-50; }
+  .a-btn-danger { @apply inline-flex min-h-10 cursor-pointer items-center justify-center rounded-lg border border-red-400/50 px-4 text-sm text-red-200 transition hover:bg-red-500/15 disabled:opacity-50; }
+  .a-btn-plain { @apply inline-flex min-h-10 cursor-pointer items-center px-1 text-sm text-mist underline-offset-4 hover:text-white hover:underline disabled:opacity-50; }
+  .a-link { @apply text-gold-light underline-offset-4 hover:underline; }
+  .a-table { @apply w-full text-left text-sm; }
+  .a-table th { @apply whitespace-nowrap border-b border-line px-3 py-2.5 font-normal text-mist; }
+  .a-table td { @apply border-b border-line/60 px-3 py-3 align-top text-neutral-200; }
+}
+
 /* Subtle reveal; disabled for users who prefer reduced motion */
 @media (prefers-reduced-motion: no-preference) {
   .reveal {

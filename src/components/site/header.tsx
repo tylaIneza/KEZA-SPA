@@ -11,11 +11,13 @@ import { CloseIcon, MenuIcon, WhatsAppIcon } from "@/components/icons";
 import { LanguageSwitcher } from "./language-switcher";
 import { trackEvent } from "./tracker";
 
-type Props = { lang: Locale; nav: Dictionary["nav"]; whatsapp: string; whatsappLabel: string };
+type Props = { lang: Locale; nav: Dictionary["nav"]; whatsapp: string; whatsappLabel: string; business: { name: string; category: string; logoUrl: string | null } };
 
-export function SiteHeader({ lang, nav, whatsapp, whatsappLabel }: Props) {
+export function SiteHeader({ lang, nav, whatsapp, whatsappLabel, business }: Props) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  // The menu belongs to the page it was opened on, so navigating closes it
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === pathname;
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -25,7 +27,6 @@ export function SiteHeader({ lang, nav, whatsapp, whatsappLabel }: Props) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => {
@@ -50,11 +51,11 @@ export function SiteHeader({ lang, nav, whatsapp, whatsappLabel }: Props) {
       }`}
     >
       <div className="container-x flex h-[72px] items-center justify-between gap-4">
-        <Link href={`/${lang}`} className="flex items-center gap-3" aria-label="KEZA SPA — Home">
-          <Image src="/brand/emblem.png" alt="" width={56} height={30} priority className="h-8 w-auto" />
+        <Link href={`/${lang}`} className="flex items-center gap-3" aria-label={`${business.name} — ${nav.home}`}>
+          <Image src={business.logoUrl ?? "/brand/emblem.png"} alt="" width={56} height={30} priority className="h-8 w-auto max-w-24 object-contain" />
           <span className="leading-none">
-            <span className="block font-display text-[1.45rem] font-semibold tracking-[0.12em] text-gold-gradient">KEZA SPA</span>
-            <span className="mt-0.5 block text-[0.58rem] uppercase tracking-[0.34em] text-mist">Massage & Wellness</span>
+            <span className="block font-display text-[1.45rem] font-semibold tracking-[0.12em] text-gold-gradient">{business.name}</span>
+            <span className="mt-0.5 block text-[0.58rem] uppercase tracking-[0.34em] text-mist">{business.category}</span>
           </span>
         </Link>
 
@@ -90,7 +91,7 @@ export function SiteHeader({ lang, nav, whatsapp, whatsappLabel }: Props) {
           </Link>
           <button
             type="button"
-            onClick={() => setOpen((v) => !v)}
+            onClick={() => setOpenOn(open ? null : pathname)}
             className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-white lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"

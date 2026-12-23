@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Jost } from "next/font/google";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { htmlLang, isLocale, locales, type Locale } from "@/i18n/config";
@@ -8,15 +7,9 @@ import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { FloatingWhatsApp } from "@/components/site/floating-whatsapp";
 import { Tracker } from "@/components/site/tracker";
+import { fontVars } from "@/lib/fonts";
 import { siteUrl } from "@/lib/seo";
 
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-cormorant",
-  display: "swap",
-});
-const jost = Jost({ subsets: ["latin"], weight: ["300", "400", "500"], variable: "--font-jost", display: "swap" });
 
 export async function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -51,12 +44,12 @@ export default async function PublicLayout({ children, params }: LayoutProps<"/[
   const [t, settings] = await Promise.all([getDictionary(lang), getSettings()]);
 
   return (
-    <html lang={htmlLang[lang]} className={`${cormorant.variable} ${jost.variable}`}>
+    <html lang={htmlLang[lang]} className={fontVars}>
       <body className="min-h-dvh flex flex-col">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-gold focus:px-4 focus:py-2 focus:text-ink">
           {t.common.skipToContent}
         </a>
-        <SiteHeader lang={lang} nav={t.nav} whatsapp={settings.whatsappNumber} whatsappLabel={t.common.whatsapp} />
+        <SiteHeader lang={lang} nav={t.nav} whatsapp={settings.whatsappNumber} whatsappLabel={t.common.whatsapp} business={{ name: settings.businessName, category: settings.businessCategory, logoUrl: settings.logoUrl }} />
         <main id="main" className="flex-1">{children}</main>
         <SiteFooter lang={lang} t={t} settings={settings} />
         <FloatingWhatsApp number={settings.whatsappNumber} lang={lang} label={t.common.chatWhatsapp} />

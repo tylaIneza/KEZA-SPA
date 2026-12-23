@@ -26,7 +26,7 @@ export function localBusinessJsonLd(s: Settings, hours: Hour[], services: { name
     currenciesAccepted: "RWF",
     address: {
       "@type": "PostalAddress",
-      streetAddress: "Near the Chinese restaurant",
+      streetAddress: s.addressEn,
       addressLocality: "Kicukiro, Kigali",
       addressCountry: "RW",
     },

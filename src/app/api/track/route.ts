@@ -85,7 +85,12 @@ export async function POST(req: Request) {
   }
 
   if (!duplicate) {
+    // Session row first, then its event: this order avoids deadlocks between simultaneous beacons
     await db.$transaction([
+      db.visitorSession.update({
+        where: { id: session.id },
+        data: { lastSeenAt: now, ...(type === "PAGEVIEW" ? { pageViews: { increment: 1 } } : {}) },
+      }),
       db.visitorEvent.create({
         data: {
           sessionId: session.id,
@@ -96,10 +101,6 @@ export async function POST(req: Request) {
           kigaliDate: kigaliDateString(now),
           kigaliHour: kigaliHour(now),
         },
-      }),
-      db.visitorSession.update({
-        where: { id: session.id },
-        data: { lastSeenAt: now, ...(type === "PAGEVIEW" ? { pageViews: { increment: 1 } } : {}) },
       }),
     ]);
   }
