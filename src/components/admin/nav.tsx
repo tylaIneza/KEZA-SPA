@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { ChatBadge } from "./chat";
 
 export type NavItem = { href: string; label: string; badge?: number };
 
@@ -21,6 +22,7 @@ export function AdminNav({ items }: { items: NavItem[] }) {
                 <Link href={i.href} onClick={() => setOpen(false)} aria-current={active ? "page" : undefined}
                   className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm transition ${active ? "bg-gold/15 text-gold-light" : "text-neutral-300 hover:bg-white/5 hover:text-white"}`}>
                   {i.label}
+                  {i.href === "/admin/chat" && <ChatBadge />}
                   {!!i.badge && <span className="rounded-full bg-gold px-2 py-0.5 text-xs font-medium text-ink">{i.badge}</span>}
                 </Link>
               </li>

@@ -243,6 +243,16 @@ const rw: Dictionary = {
     rateLimited: "Wagerageje inshuro nyinshi. Tegereza iminota mike wongere ugerageze.",
     generic: "Habaye ikibazo. Ongera ugerageze cyangwa utwandikire kuri WhatsApp.",
   },
+  chat: {
+    open: "Tuganire",
+    title: "Ikiganiro",
+    subtitle: "Vugana na KEZA SPA ako kanya",
+    intro: "Muraho! Andika ubutumwa bwawe, turagusubiriza hano. Siga nimero ya telefoni kugira ngo tubashe kukugeraho nufunga iyi paji.",
+    phone: "Nimero ya telefoni (si ngombwa)",
+    input: "Andika ubutumwa…",
+    send: "Ohereza",
+    close: "Funga ikiganiro",
+  },
   footer: {
     about: "Ahantu ho gukorerwa masaje no kwita ku buzima bwiza i Kicukiro, Kigali. Serivisi mu rugo muri Kigali hose.",
     explore: "Sura",

@@ -243,6 +243,16 @@ const fr: Dictionary = {
     rateLimited: "Trop de tentatives. Veuillez patienter quelques minutes et réessayer.",
     generic: "Une erreur s'est produite. Veuillez réessayer ou nous contacter sur WhatsApp.",
   },
+  chat: {
+    open: "Discuter avec nous",
+    title: "Chat en direct",
+    subtitle: "Parlez directement avec KEZA SPA",
+    intro: "Bonjour ! Écrivez votre message et notre équipe vous répondra ici. Laissez votre numéro pour que nous puissions vous joindre si vous fermez cette page.",
+    phone: "Votre numéro de téléphone (facultatif)",
+    input: "Écrivez un message…",
+    send: "Envoyer",
+    close: "Fermer le chat",
+  },
   footer: {
     about: "Spa de massage et de bien-être à Kicukiro, Kigali. Service à domicile dans tout Kigali.",
     explore: "Explorer",

@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Website text" };
 
 const SECTIONS: Record<string, string> = {
   home: "Homepage", about: "About", massage: "Massage", waxing: "Waxing", menu: "Menu", homeService: "Home service", contact: "Contact",
-  booking: "Booking", validation: "Error messages", nav: "Navigation", common: "Buttons and labels", footer: "Footer", seo: "Google text", days: "Days",
+  booking: "Booking", validation: "Error messages", chat: "Live chat", nav: "Navigation", common: "Buttons and labels", footer: "Footer", seo: "Google text", days: "Days",
 };
 const words = (k: string) => k.split(".").slice(1).map((p) => (/^\d+$/.test(p) ? `#${+p + 1}` : p.replace(/([A-Z])/g, " $1").toLowerCase())).join(" · ");
 

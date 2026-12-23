@@ -8,6 +8,8 @@ import { getAdmin } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Sign in" };
 
+export const instant = false; // signed-in state is always checked on the server first
+
 export default async function LoginPage() {
   if (await getAdmin()) redirect("/admin");
   return (

@@ -6,6 +6,7 @@ import { getDictionary, getSettings } from "@/lib/data";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { FloatingWhatsApp } from "@/components/site/floating-whatsapp";
+import { LiveChat } from "@/components/site/live-chat";
 import { Tracker } from "@/components/site/tracker";
 import { fontVars } from "@/lib/fonts";
 import { siteUrl } from "@/lib/seo";
@@ -53,6 +54,7 @@ export default async function PublicLayout({ children, params }: LayoutProps<"/[
         <main id="main" className="flex-1">{children}</main>
         <SiteFooter lang={lang} t={t} settings={settings} />
         <FloatingWhatsApp number={settings.whatsappNumber} lang={lang} label={t.common.chatWhatsapp} />
+        <LiveChat lang={lang} t={t.chat} errors={t.validation} />
         <Tracker lang={lang} />
       </body>
     </html>

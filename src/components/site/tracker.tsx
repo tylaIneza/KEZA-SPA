@@ -33,9 +33,11 @@ export function trackEvent(type: Exclude<EventType, "PAGEVIEW">) {
 export function Tracker({ lang }: { lang: string }) {
   const pathname = usePathname();
   const first = useRef(true);
+  const sent = useRef<string | null>(null); // one beacon per navigation, even if the effect runs twice in development
 
   useEffect(() => {
-    if (navigator.webdriver) return;
+    if (navigator.webdriver || sent.current === pathname) return;
+    sent.current = pathname;
     // Only the first page of a visit carries the external referrer; later navigations are internal.
     const ref = first.current ? document.referrer : "";
     first.current = false;

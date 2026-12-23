@@ -5,6 +5,8 @@ import { AdminNav, type NavItem } from "@/components/admin/nav";
 import { hasRole, requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 
+export const instant = false; // signed-in state is always checked on the server first
+
 export default async function PanelLayout({ children }: { children: ReactNode }) {
   const me = await requireAdmin();
   const [pending, unread] = await Promise.all([
@@ -14,6 +16,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
   const items: NavItem[] = [
     { href: "/admin", label: "Dashboard" },
     { href: "/admin/bookings", label: "Bookings", badge: pending },
+    { href: "/admin/chat", label: "Live chat" },
     { href: "/admin/customers", label: "Customers" },
     { href: "/admin/messages", label: "Messages", badge: unread },
   ];

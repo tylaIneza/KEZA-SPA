@@ -29,6 +29,9 @@ export const PhoneIcon = ({ size, ...p }: P) => (
 export const PinIcon = ({ size, ...p }: P) => (
   <svg {...base(size, p)}><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg>
 );
+export const ChatIcon = ({ size, ...p }: P) => (
+  <svg {...base(size, p)}><path d="M21 12a8 8 0 0 1-8 8H4l2-3.5A8 8 0 1 1 21 12Z" /><path d="M9 10.5h7M9 14h4" /></svg>
+);
 export const ClockIcon = ({ size, ...p }: P) => (
   <svg {...base(size, p)}><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>
 );

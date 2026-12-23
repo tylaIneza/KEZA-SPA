@@ -8,6 +8,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
   icons: { icon: "/brand/favicon-48.png" },
 };
+// Signed-in pages always wait for the server; instant prefetched navigation is intentionally off
+export const instant = false;
 export const viewport: Viewport = { themeColor: "#080808", width: "device-width", initialScale: 1 };
 
 export default function AdminRoot({ children }: { children: ReactNode }) {

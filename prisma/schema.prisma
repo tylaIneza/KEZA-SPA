@@ -343,3 +343,30 @@ model VisitorEvent {
   @@index([visitorId])
   @@index([sessionId])
 }
+
+// ───────────────────────────── Live chat ─────────────────────────────
+
+model ChatConversation {
+  id            String        @id @default(cuid())
+  tokenHash     String        @unique @db.VarChar(64) // SHA-256 of the random token in the client's cookie
+  phone         String?       @db.VarChar(20)
+  language      String        @default("en") @db.VarChar(5)
+  adminUnread   Int           @default(0)
+  createdAt     DateTime      @default(now())
+  lastMessageAt DateTime      @default(now())
+  messages      ChatMessage[]
+
+  @@index([lastMessageAt])
+}
+
+model ChatMessage {
+  id             Int              @id @default(autoincrement())
+  conversationId String
+  conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  fromAdmin      Boolean          @default(false)
+  adminName      String?          @db.VarChar(120) // who replied; internal, never sent to the client
+  body           String           @db.Text
+  createdAt      DateTime         @default(now())
+
+  @@index([conversationId, id])
+}
