@@ -7,7 +7,6 @@ export function whatsappLink(number: string, text?: string): string {
 }
 
 export type BookingMessageInput = {
-  name: string;
   service: string;
   reference: string;
   date: string; // already formatted for display
@@ -17,11 +16,11 @@ export type BookingMessageInput = {
 
 const templates: Record<string, (b: BookingMessageInput) => string> = {
   en: (b) =>
-    `Hello KEZA SPA, I have submitted a booking request.\n\nName: ${b.name}\nService: ${b.service}\nBooking reference: ${b.reference}\nDate: ${b.date}\nTime: ${b.time}\nLocation: ${b.location}\n\nPlease confirm my appointment. Thank you.`,
+    `Hello KEZA SPA, I have submitted a booking request.\n\nService: ${b.service}\nBooking reference: ${b.reference}\nDate: ${b.date}\nTime: ${b.time}\nLocation: ${b.location}\n\nPlease confirm my appointment. Thank you.`,
   fr: (b) =>
-    `Bonjour KEZA SPA, j'ai envoyé une demande de réservation.\n\nNom : ${b.name}\nService : ${b.service}\nRéférence : ${b.reference}\nDate : ${b.date}\nHeure : ${b.time}\nLieu : ${b.location}\n\nMerci de confirmer mon rendez-vous.`,
+    `Bonjour KEZA SPA, j'ai envoyé une demande de réservation.\n\nService : ${b.service}\nRéférence : ${b.reference}\nDate : ${b.date}\nHeure : ${b.time}\nLieu : ${b.location}\n\nMerci de confirmer mon rendez-vous.`,
   rw: (b) =>
-    `Muraho KEZA SPA, nohereje ubusabe bwo gufata umwanya.\n\nAmazina: ${b.name}\nSerivisi: ${b.service}\nNimero y'ubusabe: ${b.reference}\nItariki: ${b.date}\nIsaha: ${b.time}\nAho serivisi izabera: ${b.location}\n\nMwanyemereza gahunda yanjye. Murakoze.`,
+    `Muraho KEZA SPA, nohereje ubusabe bwo gufata umwanya.\n\nSerivisi: ${b.service}\nNimero y'ubusabe: ${b.reference}\nItariki: ${b.date}\nIsaha: ${b.time}\nAho serivisi izabera: ${b.location}\n\nMwanyemereza gahunda yanjye. Murakoze.`,
 };
 
 export function bookingMessage(locale: string, b: BookingMessageInput): string {

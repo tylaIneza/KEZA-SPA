@@ -6,7 +6,7 @@ import { ActionForm } from "@/components/admin/form";
 import { Card, Field, PageTitle } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { formatPhone } from "@/lib/phone";
+import { customerName, formatPhone } from "@/lib/phone";
 import { formatKigaliDate } from "@/lib/time";
 import { whatsappLink } from "@/lib/whatsapp";
 
@@ -19,7 +19,7 @@ export default async function CustomerPage({ params }: PageProps<"/admin/custome
   if (!c) notFound();
   return (
     <>
-      <PageTitle title={c.fullName} sub={`Customer since ${formatKigaliDate(c.createdAt)}`} />
+      <PageTitle title={customerName(c)} sub={`Customer since ${formatKigaliDate(c.createdAt)}`} />
       <div className="grid gap-5 lg:grid-cols-2">
         <Card title="Contact">
           <p className="flex flex-wrap gap-x-5 gap-y-2 text-sm">

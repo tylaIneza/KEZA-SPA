@@ -9,7 +9,7 @@ import { requireAdmin } from "@/lib/auth";
 import { bookingLocalParts, STATUS_TRANSITIONS } from "@/lib/booking";
 import { db } from "@/lib/db";
 import { formatRwf } from "@/lib/format";
-import { formatPhone } from "@/lib/phone";
+import { customerName, formatPhone } from "@/lib/phone";
 import { formatKigaliDate, formatKigaliTime } from "@/lib/time";
 import { whatsappLink } from "@/lib/whatsapp";
 
@@ -104,7 +104,7 @@ export default async function BookingPage({ params }: PageProps<"/admin/bookings
         </div>
         <div className="space-y-5">
           <Card title="Customer">
-            <p><Link className="a-link" href={`/admin/customers/${b.customerId}`}>{b.customer.fullName}</Link></p>
+            <p><Link className="a-link" href={`/admin/customers/${b.customerId}`}>{customerName(b.customer)}</Link></p>
             <p className="mt-1 text-sm"><a className="a-link" href={`tel:+${b.customer.phone}`}>{formatPhone(b.customer.phone)}</a></p>
             {b.customer.email && <p className="mt-1 break-all text-sm"><a className="a-link" href={`mailto:${b.customer.email}`}>{b.customer.email}</a></p>}
           </Card>

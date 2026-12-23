@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { submitBooking, type BookingInput } from "@/app/actions/booking";
 import type { Dictionary } from "@/i18n/en";
-import { formatRwf, displayTime, interpolate } from "@/lib/format";
+import { formatRwf, displayTime } from "@/lib/format";
 import { bookingMessage, whatsappLink } from "@/lib/whatsapp";
 import { ArrowLeft, ArrowRight, CheckIcon, HomeIcon, HotelIcon, PinIcon, SpaIcon, WhatsAppIcon } from "@/components/icons";
 import { trackEvent } from "./tracker";
@@ -69,7 +69,7 @@ export function BookingWizard(p: Props) {
   const [slots, setSlots] = useState<Slot[] | null>(null);
   const [slotsClosed, setSlotsClosed] = useState(false);
   const [loadingSlots, setLoadingSlots] = useState(false);
-  const [form, setForm] = useState({ fullName: "", phone: "", email: "", district: "", sector: "", address: "", placeName: "", notes: "" });
+  const [form, setForm] = useState({ phone: "", district: "", sector: "", address: "", placeName: "", notes: "" });
   const [pin, setPin] = useState<{ lat: number; lng: number } | null>(null);
   const [pinMsg, setPinMsg] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -125,10 +125,8 @@ export function BookingWizard(p: Props) {
 
   function validateDetails(): boolean {
     const e: Record<string, string> = {};
-    if (form.fullName.trim().length < 2) e.fullName = t.validation.name;
     const digits = form.phone.replace(/\D/g, "");
     if (digits.length < 9 || digits.length > 15) e.phone = t.validation.phone;
-    if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = t.validation.email;
     if (mobile) {
       if (!form.district) e.district = t.validation.district;
       if (form.address.trim().length < 4) e.address = t.validation.address;
@@ -157,9 +155,7 @@ export function BookingWizard(p: Props) {
       location: loc,
       date,
       time,
-      fullName: form.fullName.trim(),
       phone: form.phone.trim(),
-      email: form.email.trim(),
       district: mobile ? form.district : undefined,
       sector: mobile ? form.sector.trim() : undefined,
       address: mobile ? form.address.trim() : undefined,
@@ -181,7 +177,7 @@ export function BookingWizard(p: Props) {
         if (res.error === "slotTaken") {
           setReloadKey((k) => k + 1); // fetch fresh availability for the same date
           go(2);
-        } else if (["name", "phone", "email", "district", "address"].includes(res.error)) {
+        } else if (["phone", "district", "address"].includes(res.error)) {
           go(3);
         }
       }
@@ -196,7 +192,6 @@ export function BookingWizard(p: Props) {
   // ── Success screen ──
   if (step === 5 && done && service && date && time) {
     const msg = bookingMessage(lang, {
-      name: form.fullName.trim(),
       service: service.name,
       reference: done.reference,
       date: fmtDate(date, lang, { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
@@ -208,7 +203,7 @@ export function BookingWizard(p: Props) {
         <span className="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-full bg-gold text-ink"><CheckIcon size={30} /></span>
         <h2 className="h-display mt-6 text-4xl">{b.successTitle}</h2>
         <p className="mt-4 text-neutral-300">
-          {done.status === "CONFIRMED" ? b.autoConfirmed : interpolate(b.successBody, { name: form.fullName.trim().split(" ")[0] })}
+          {done.status === "CONFIRMED" ? b.autoConfirmed : b.successBody}
         </p>
         <div className="mt-8 rounded-2xl border border-gold/50 bg-gold/10 p-6">
           <p className="text-xs uppercase tracking-[0.3em] text-gold">{b.reference}</p>
@@ -441,14 +436,8 @@ export function BookingWizard(p: Props) {
         <section>
           <h2 className="font-display text-3xl text-white">{b.yourDetails}</h2>
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
-            <Field id="fullName" label={b.fullName} error={errors.fullName}>
-              <input id="fullName" className="field" autoComplete="name" maxLength={120} value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} />
-            </Field>
             <Field id="phone" label={b.phone} help={b.phoneHelp} error={errors.phone}>
               <input id="phone" className="field" type="tel" inputMode="tel" autoComplete="tel" placeholder="078 000 0000" maxLength={30} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-            </Field>
-            <Field id="email" label={`${b.email} (${t.common.optional})`} error={errors.email}>
-              <input id="email" className="field" type="email" autoComplete="email" maxLength={191} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
             </Field>
 
             {mobile && (
@@ -503,9 +492,7 @@ export function BookingWizard(p: Props) {
               [b.location, locationText],
               [b.date, fmtDate(date, lang, { weekday: "long", day: "numeric", month: "long", year: "numeric" })],
               [b.time, displayTime(time, lang)],
-              [b.fullName, form.fullName],
               [b.phone, form.phone],
-              ...(form.email ? [[b.email, form.email]] : []),
               ...(form.notes ? [[b.notes, form.notes]] : []),
             ].map(([k, v]) => (
               <div key={k} className="grid gap-1 px-5 py-3.5 text-sm sm:grid-cols-[12rem_1fr]">

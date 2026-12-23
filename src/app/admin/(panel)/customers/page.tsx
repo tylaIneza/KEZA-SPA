@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Card, Empty, Field, PageTitle, Pager } from "@/components/admin/ui";
 import { hasRole, requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { formatPhone } from "@/lib/phone";
+import { customerName, formatPhone } from "@/lib/phone";
 import { one } from "@/lib/reports";
 import { formatKigaliDate } from "@/lib/time";
 
@@ -36,7 +36,7 @@ export default async function Customers({ searchParams }: PageProps<"/admin/cust
               <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th className="text-right">Bookings</th><th>Latest appointment</th></tr></thead>
               <tbody>{rows.map((c) => (
                 <tr key={c.id}>
-                  <td><Link className="a-link" href={`/admin/customers/${c.id}`}>{c.fullName}</Link></td><td className="whitespace-nowrap">{formatPhone(c.phone)}</td><td>{c.email ?? "—"}</td>
+                  <td><Link className="a-link" href={`/admin/customers/${c.id}`}>{customerName(c)}</Link></td><td className="whitespace-nowrap">{formatPhone(c.phone)}</td><td>{c.email ?? "—"}</td>
                   <td className="text-right tabular-nums">{c._count.bookings}</td><td className="whitespace-nowrap">{c.bookings[0] ? formatKigaliDate(c.bookings[0].startAt) : "—"}</td>
                 </tr>))}</tbody>
             </table>

@@ -131,7 +131,7 @@ const waxing: S[] = [
 
 async function main() {
   // Settings (id = 1) — create only
-  await db.siteSetting.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });
+  await db.siteSetting.upsert({ where: { id: 1 }, update: {}, create: { id: 1, whatsappNumber: "250739149945", phoneNumber: "250739149945" } });
 
   // Opening hours: 09:00 – 24:00 every day — create only
   for (let d = 0; d < 7; d++) {

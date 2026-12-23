@@ -16,7 +16,7 @@ export function BookingTable({ rows, empty }: { rows: (Booking & { customer: Cus
             <tr key={b.id}>
               <td><Link className="a-link whitespace-nowrap" href={`/admin/bookings/${b.id}`}>{b.reference}</Link></td>
               <td className="whitespace-nowrap">{formatKigaliDate(b.startAt)}<br /><span className="text-mist">{formatKigaliTime(b.startAt)} · {b.durationMinutes} min</span></td>
-              <td>{b.customer.fullName}<br /><span className="whitespace-nowrap text-mist">{formatPhone(b.customer.phone)}</span></td>
+              <td>{b.customer.fullName}{b.customer.fullName && <br />}<span className="whitespace-nowrap text-mist">{formatPhone(b.customer.phone)}</span></td>
               <td>{b.serviceName}</td>
               <td>{LOCATION_LABEL[b.locationType]}{b.district && <><br /><span className="text-mist">{b.district}</span></>}</td>
               <td className="whitespace-nowrap text-right tabular-nums">{formatRwf(b.totalPriceRwf)}</td>

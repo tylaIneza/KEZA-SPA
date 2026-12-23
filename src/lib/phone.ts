@@ -32,3 +32,6 @@ export function localPhone(intl: string): string {
   if (/^250\d{9}$/.test(intl)) return `0${intl.slice(3)}`;
   return `+${intl}`;
 }
+
+/** Online customers book with a phone number only, so fall back to it when there is no name. */
+export const customerName = (c: { fullName: string; phone: string }) => c.fullName || formatPhone(c.phone);

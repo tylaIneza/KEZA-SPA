@@ -19,9 +19,7 @@ export type BookingInput = {
   location: "SPA" | "HOME" | "HOTEL";
   date: string;
   time: string;
-  fullName: string;
   phone: string;
-  email?: string;
   district?: string;
   sector?: string;
   address?: string;
@@ -42,9 +40,7 @@ const schema = z.object({
   location: z.enum(["SPA", "HOME", "HOTEL"]),
   date: z.string().refine(isValidDateString),
   time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
-  fullName: z.string().trim().min(2).max(120),
   phone: z.string().trim().min(6).max(30),
-  email: z.string().trim().max(191).email().optional().or(z.literal("")),
   district: z.string().trim().max(60).optional(),
   sector: z.string().trim().max(80).optional(),
   address: z.string().trim().max(500).optional(),
@@ -57,9 +53,7 @@ const schema = z.object({
 });
 
 const fieldError: Record<string, string> = {
-  fullName: "name",
   phone: "phone",
-  email: "email",
   district: "district",
   address: "address",
   date: "invalidDate",
@@ -108,8 +102,8 @@ export async function submitBooking(input: BookingInput): Promise<BookingResult>
 
       const customer = await tx.customer.upsert({
         where: { phone },
-        update: { fullName: d.fullName, ...(d.email ? { email: d.email } : {}) },
-        create: { phone, fullName: d.fullName, email: d.email || null },
+        update: {}, // keep any name the team already has
+        create: { phone, fullName: "" } // customers book with their phone number only,
       });
       const reference = await generateReference(tx);
       const booking = await tx.booking.create({
