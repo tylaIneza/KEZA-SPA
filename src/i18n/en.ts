@@ -24,6 +24,7 @@ const en = {
     minutes: "min",
     homeServiceAvailable: "Home service available",
     openDaily: "Open every day",
+    open24: "Open 24 hours, 7 days a week",
     hoursLine: "{open} – {close}",
     closed: "Closed",
     back: "Back",
@@ -51,7 +52,7 @@ const en = {
     why: [
       { title: "Calm & clean", body: "Fresh linens, sanitised equipment and a peaceful space for every client." },
       { title: "Clear pricing", body: "Every price is published in Rwandan Francs. No surprises." },
-      { title: "Open late", body: "Open every day from 9:00 AM until midnight to fit your schedule." },
+      { title: "Open 24/7", body: "Day or night, every day of the week, to fit your schedule." },
       { title: "Home service", body: "Available throughout Kigali — at home, at your hotel or another private location." },
     ],
     galleryTitle: "Inside KEZA SPA",

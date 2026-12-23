@@ -133,9 +133,9 @@ async function main() {
   // Settings (id = 1) — create only
   await db.siteSetting.upsert({ where: { id: 1 }, update: {}, create: { id: 1, whatsappNumber: "250739149945", phoneNumber: "250739149945" } });
 
-  // Opening hours: 09:00 – 24:00 every day — create only
+  // Opening hours: 24 hours, 7 days — create only
   for (let d = 0; d < 7; d++) {
-    await db.openingHour.upsert({ where: { dayOfWeek: d }, update: {}, create: { dayOfWeek: d, openTime: "09:00", closeTime: "24:00" } });
+    await db.openingHour.upsert({ where: { dayOfWeek: d }, update: {}, create: { dayOfWeek: d, openTime: "00:00", closeTime: "24:00" } });
   }
 
   // Kigali districts for home-service transport (fees start at 0 — the owner sets them in the admin)

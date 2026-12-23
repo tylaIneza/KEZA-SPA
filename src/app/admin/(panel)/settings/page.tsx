@@ -56,7 +56,7 @@ export default async function SettingsPage() {
               <div className="mt-3 grid gap-3 md:grid-cols-3"><Field label="Notice (English)" name="homeServiceNoteEn" rows={2} value={s.homeServiceNoteEn} /><Field label="Notice (Kinyarwanda)" name="homeServiceNoteRw" rows={2} value={s.homeServiceNoteRw} /><Field label="Notice (French)" name="homeServiceNoteFr" rows={2} value={s.homeServiceNoteFr} /></div>
             </ActionForm>
           </Card>
-          <Card title="Opening hours" sub="Kigali time. Use 00:00 as the closing time for midnight.">
+          <Card title="Opening hours" sub="Kigali time. Midnight is 00:00. For open 24 hours, use 00:00 to 00:00.">
             <ActionForm action={saveHours}>
               <div className="space-y-2">
                 {[1, 2, 3, 4, 5, 6, 0].map((d) => {

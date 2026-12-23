@@ -17,6 +17,10 @@ export function to12h(hm: string): string {
   return `${h12}:${m} ${suffix}`;
 }
 
+/** True when every day runs from midnight to midnight. */
+export const isOpen24h = (hours: { openTime: string; closeTime: string; closed: boolean }[]) =>
+  hours.every((h) => !h.closed && h.openTime === "00:00" && h.closeTime === "24:00");
+
 export function displayTime(hm: string, locale: string): string {
   if (locale === "en") return to12h(hm);
   return hm === "24:00" ? "00:00" : hm; // 24-hour clock for French and Kinyarwanda

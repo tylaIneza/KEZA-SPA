@@ -1,10 +1,11 @@
 import { getOpeningHours } from "@/lib/data";
-import { displayTime } from "@/lib/format";
+import { displayTime, isOpen24h } from "@/lib/format";
 import type { Dictionary } from "@/i18n/en";
 
 /** Opening hours, collapsed to one line when every day is the same. */
 export async function OpeningHours({ lang, t, className = "" }: { lang: string; t: Dictionary; className?: string }) {
   const hours = await getOpeningHours();
+  if (isOpen24h(hours)) return <p className={`text-white ${className}`}>{t.common.open24}</p>;
   const fmt = (h: (typeof hours)[number]) =>
     h.closed ? t.common.closed : `${displayTime(h.openTime, lang)} – ${displayTime(h.closeTime, lang)}`;
   const lines = hours.map(fmt);

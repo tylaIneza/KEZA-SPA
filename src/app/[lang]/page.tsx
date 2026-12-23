@@ -8,6 +8,7 @@ import { jsonLd, localBusinessJsonLd } from "@/lib/structured-data";
 import { whatsappLink, genericMessages } from "@/lib/whatsapp";
 import { ServiceCard } from "@/components/site/service-card";
 import { SectionHeading } from "@/components/site/section";
+import { isOpen24h } from "@/lib/format";
 import { OpeningHours } from "@/components/site/hours";
 import {
   ArrowRight, ClockIcon, HomeIcon, HotelIcon, PinIcon, ShieldIcon, SparkleIcon, StarIcon, TagIcon, WhatsAppIcon,
@@ -85,7 +86,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             </div>
             <div className="reveal reveal-delay-3 mt-12 flex flex-wrap gap-x-8 gap-y-3 text-sm text-mist">
               <span className="inline-flex items-center gap-2"><PinIcon size={16} className="text-gold" /> Kicukiro, Kigali</span>
-              <span className="inline-flex items-center gap-2"><ClockIcon size={16} className="text-gold" /> {t.common.openDaily}</span>
+              <span className="inline-flex items-center gap-2"><ClockIcon size={16} className="text-gold" /> {isOpen24h(hours) ? t.common.open24 : t.common.openDaily}</span>
               <span className="inline-flex items-center gap-2"><HomeIcon size={16} className="text-gold" /> {t.nav.homeService}</span>
             </div>
           </div>

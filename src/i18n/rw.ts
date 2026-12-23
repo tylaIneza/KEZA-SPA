@@ -28,6 +28,7 @@ const rw: Dictionary = {
     minutes: "iminota",
     homeServiceAvailable: "Iboneka no mu rugo",
     openDaily: "Dukora buri munsi",
+    open24: "Dukora amasaha 24 kuri 24, iminsi 7 kuri 7",
     hoursLine: "{open} – {close}",
     closed: "Dufunze",
     back: "Subira inyuma",
@@ -55,7 +56,7 @@ const rw: Dictionary = {
     why: [
       { title: "Ituze n'isuku", body: "Imyenda isukuye, ibikoresho bisukuye n'ahantu hatuje kuri buri mukiriya." },
       { title: "Ibiciro bisobanutse", body: "Buri giciro cyanditse mu mafaranga y'u Rwanda. Nta gutungurwa." },
-      { title: "Dukora kugeza nijoro", body: "Dukora buri munsi kuva saa tatu za mu gitondo kugeza saa sita z'ijoro." },
+      { title: "Dukora amasaha 24/7", body: "Dukora ku manywa na nijoro, iminsi yose y'icyumweru." },
       { title: "Serivisi mu rugo", body: "Iboneka muri Kigali hose — iwawe, kuri hoteli cyangwa ahandi hantu hihariye." },
     ],
     galleryTitle: "Imbere muri KEZA SPA",

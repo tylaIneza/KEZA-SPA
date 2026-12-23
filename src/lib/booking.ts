@@ -36,6 +36,16 @@ async function dayContext(date: string): Promise<DayContext> {
   return ctx;
 }
 
+/** Latest end of an appointment, in minutes from this day's midnight. Runs into the next day when the spa stays open overnight. */
+async function latestEnd(ctx: DayContext): Promise<number> {
+  if (ctx.closeMin < 1440) return ctx.closeMin;
+  const next = addDays(ctx.date, 1);
+  const h = (await getOpeningHours())[dayOfWeek(next)];
+  if (h.closed || hmToMinutes(h.openTime) > 0) return ctx.closeMin;
+  if (await db.blockedDate.findUnique({ where: { date: next } })) return ctx.closeMin;
+  return 1440 + hmToMinutes(h.closeTime);
+}
+
 export async function serviceDuration(serviceDurationMinutes: number | null) {
   const s = await getSettings();
   return serviceDurationMinutes && serviceDurationMinutes > 0 ? serviceDurationMinutes : s.defaultDurationMinutes;
@@ -51,12 +61,13 @@ export async function getAvailability(date: string, durationMinutes: number, loc
 
   const capacity = location === "SPA" ? settings.spaCapacity : settings.homeCapacity;
   const dayStart = startOfKigaliDay(date);
-  const dayEnd = startOfKigaliDay(addDays(date, 1));
+  const endLimit = await latestEnd(ctx);
+  const searchEnd = kigaliToUtc(date, 1440 + durationMinutes); // include early bookings of the next day
   const confirmed = await db.booking.findMany({
     where: {
       status: "CONFIRMED",
       locationType: { in: poolOf(location) },
-      startAt: { lt: dayEnd },
+      startAt: { lt: searchEnd },
       endAt: { gt: dayStart },
     },
     select: { startAt: true, endAt: true },
@@ -66,7 +77,7 @@ export async function getAvailability(date: string, durationMinutes: number, loc
   const earliest = now + settings.minNoticeMinutes * 60_000;
   const step = Math.max(5, settings.slotIntervalMinutes);
   const slots: Slot[] = [];
-  for (let m = ctx.openMin; m + durationMinutes <= ctx.closeMin; m += step) {
+  for (let m = ctx.openMin; m < ctx.closeMin && m + durationMinutes <= endLimit; m += step) {
     const start = kigaliToUtc(date, m);
     const end = new Date(start.getTime() + durationMinutes * 60_000);
     let available = start.getTime() >= earliest;

@@ -26,6 +26,7 @@ const fr: Dictionary = {
     minutes: "min",
     homeServiceAvailable: "Disponible à domicile",
     openDaily: "Ouvert tous les jours",
+    open24: "Ouvert 24h/24, 7j/7",
     hoursLine: "{open} – {close}",
     closed: "Fermé",
     back: "Retour",
@@ -53,7 +54,7 @@ const fr: Dictionary = {
     why: [
       { title: "Calme et propreté", body: "Linge frais, équipement désinfecté et un espace paisible pour chaque client." },
       { title: "Prix clairs", body: "Tous les prix sont affichés en francs rwandais. Aucune surprise." },
-      { title: "Ouvert tard", body: "Ouvert tous les jours de 9h00 à minuit pour s'adapter à votre emploi du temps." },
+      { title: "Ouvert 24h/24, 7j/7", body: "De jour comme de nuit, toute la semaine, pour s'adapter à votre emploi du temps." },
       { title: "À domicile", body: "Disponible dans tout Kigali — chez vous, à votre hôtel ou dans un autre lieu privé." },
     ],
     galleryTitle: "L'univers KEZA SPA",

@@ -36,7 +36,7 @@ export async function getOpeningHours() {
   cacheTag(TAGS.availability);
   const rows = await db.openingHour.findMany({ orderBy: { dayOfWeek: "asc" } });
   const byDay = new Map(rows.map((r) => [r.dayOfWeek, r]));
-  return Array.from({ length: 7 }, (_, d) => byDay.get(d) ?? { dayOfWeek: d, openTime: "09:00", closeTime: "24:00", closed: false });
+  return Array.from({ length: 7 }, (_, d) => byDay.get(d) ?? { dayOfWeek: d, openTime: "00:00", closeTime: "24:00", closed: false });
 }
 
 export async function getTransportFees() {
