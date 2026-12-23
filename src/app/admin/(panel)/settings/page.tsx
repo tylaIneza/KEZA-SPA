@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { blockDate, saveBookingRules, saveBusiness, saveHomeService, saveHours, saveLogo, unblockDate } from "@/app/actions/admin/site";
+import { saveAlerts, sendTestEmail } from "@/app/actions/admin/alerts";
 import { ActionForm } from "@/components/admin/form";
 import { Card, Check, Field, PageTitle } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { mailConfigured } from "@/lib/notify";
 import { formatPhone } from "@/lib/phone";
 import { formatDateString, kigaliDateString } from "@/lib/time";
 
@@ -85,6 +87,14 @@ export default async function SettingsPage() {
               </div>
               <div className="mt-4"><Check name="autoConfirm" label="Confirm bookings automatically, without my approval" checked={s.autoConfirm} /></div>
             </ActionForm>
+          </Card>
+          <Card title="Booking email alerts" sub="Get an email every time a customer books.">
+            {!mailConfigured() && <p className="mb-4 text-sm text-amber-200">Sending is not set up yet, so no emails go out. Add the SMTP details to the server settings file (.env), then restart the website.</p>}
+            <ActionForm action={saveAlerts}>
+              <Field label="Send alerts to" name="notifyEmail" type="email" value={s.notifyEmail} maxLength={191} help="Alerts include customer phone numbers and addresses, so check the spelling." />
+              <div className="mt-4"><Check name="notifyBookings" label="Email me about new bookings" checked={s.notifyBookings} /></div>
+            </ActionForm>
+            <ActionForm className="mt-3" compact variant="outline" submit="Send test email" action={sendTestEmail} />
           </Card>
           <Card title="Closed dates" sub="Holidays or private days when no bookings are accepted.">
             {blocked.length > 0 && <ul className="mb-5 space-y-2 text-sm">{blocked.map((b) => <li key={b.id} className="flex items-center justify-between gap-3"><span>{formatDateString(b.date)}{b.reason && <span className="text-mist"> · {b.reason}</span>}</span><ActionForm compact variant="plain" submit="Reopen" action={unblockDate.bind(null, b.id)} /></li>)}</ul>}

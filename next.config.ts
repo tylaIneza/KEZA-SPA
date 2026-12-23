@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
-  serverExternalPackages: ["sharp", "@prisma/adapter-mariadb", "mariadb"],
+  serverExternalPackages: ["sharp", "@prisma/adapter-mariadb", "mariadb", "nodemailer"],
   images: {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [360, 480, 640, 828, 1080, 1280, 1600, 1920],

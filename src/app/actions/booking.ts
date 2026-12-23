@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { after } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { clientIp } from "@/lib/auth";
@@ -8,6 +9,7 @@ import { getSettings } from "@/lib/data";
 import {
   bookingTimes, generateReference, isSlotBookable, KIGALI_DISTRICTS, lockBookings, overlappingConfirmed, serviceDuration, transportFeeFor,
 } from "@/lib/booking";
+import { notifyNewBooking } from "@/lib/notify";
 import { normalizePhone } from "@/lib/phone";
 import { rateLimit } from "@/lib/rate-limit";
 import { isValidDateString } from "@/lib/time";
@@ -135,10 +137,12 @@ export async function submitBooking(input: BookingInput): Promise<BookingResult>
       await tx.bookingEvent.create({
         data: { bookingId: booking.id, toStatus: status, note: status === "CONFIRMED" ? "Created online (auto-confirmed)" : "Created online" },
       });
-      return { reference, status, totalPriceRwf: booking.totalPriceRwf };
+      return { id: booking.id, reference, status, totalPriceRwf: booking.totalPriceRwf };
     });
     if (!result) return { ok: false, error: "slotTaken", field: "time" };
-    return { ok: true, ...result, transportFeeRwf };
+    const { id, ...shown } = result;
+    after(() => notifyNewBooking(id)); // sent after the customer has their answer; never delays or blocks a booking
+    return { ok: true, ...shown, transportFeeRwf };
   } catch (e) {
     console.error("Booking failed", e);
     return { ok: false, error: "generic" };

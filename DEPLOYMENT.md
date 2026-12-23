@@ -30,6 +30,10 @@ DATABASE_URL="mysql://kezaspa:<password>@127.0.0.1:3306/kezaspa"
 SESSION_SECRET="<output of: openssl rand -base64 48>"
 NEXT_PUBLIC_SITE_URL="https://kezaspa.com"
 UPLOAD_DIR="/var/lib/kezaspa/uploads"
+SMTP_HOST="smtp.gmail.com"
+SMTP_PORT="465"
+SMTP_USER="<sending Gmail address>"
+SMTP_PASS="<Gmail App Password>"
 ADMIN_EMAIL="<your email>"
 ADMIN_NAME="<your name>"
 ADMIN_PASSWORD="<12+ characters, different from the local one>"
@@ -83,6 +87,7 @@ Then redirect `www` to `kezaspa.com`. HTTPS is required: admin sign-in does not 
 
 - `https://kezaspa.com` opens in English, Kinyarwanda and French.
 - Make a test booking, approve it in `/admin`, then cancel it.
+- In Admin → Settings → Booking email alerts, enter the address and send a test email.
 - Upload a photo. Change a setting and see it on the website.
 - `/sitemap.xml` shows `https://kezaspa.com` addresses. Submit it in Google Search Console.
 

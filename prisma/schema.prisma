@@ -90,6 +90,9 @@ model SiteSetting {
   homeServiceNoteEn     String?  @db.Text
   homeServiceNoteRw     String?  @db.Text
   homeServiceNoteFr     String?  @db.Text
+  // Email alerts to the owner
+  notifyEmail           String?  @db.VarChar(191)
+  notifyBookings        Boolean  @default(true)
   updatedAt             DateTime @updatedAt
 }
 
