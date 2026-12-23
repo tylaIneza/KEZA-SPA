@@ -1,0 +1,345 @@
+// KEZA SPA — database schema (MySQL 8)
+// Rules: prices are whole Rwandan Francs (Int). All DateTime values are stored in UTC;
+// business logic converts to Africa/Kigali (UTC+02:00, no daylight saving).
+// Migrations must be additive. Never run `prisma db push --accept-data-loss`.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ───────────────────────────── Administration ─────────────────────────────
+
+enum AdminRole {
+  OWNER // full access, can manage other admins
+  ADMIN // everything except admin-user management
+  STAFF // bookings, customers and messages only
+}
+
+model AdminUser {
+  id             String         @id @default(cuid())
+  email          String         @unique @db.VarChar(191)
+  name           String         @db.VarChar(120)
+  passwordHash   String         @db.VarChar(100)
+  role           AdminRole      @default(ADMIN)
+  active         Boolean        @default(true)
+  failedLogins   Int            @default(0)
+  lockedUntil    DateTime?
+  lastLoginAt    DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  sessions       AdminSession[]
+  bookingEvents  BookingEvent[]
+}
+
+model AdminSession {
+  // id = SHA-256 of the random token kept in the browser cookie (the raw token is never stored)
+  id        String    @id @db.VarChar(64)
+  userId    String
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+  lastUsedAt DateTime @default(now())
+  ipHash    String?   @db.VarChar(64)
+  userAgent String?   @db.VarChar(255)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ───────────────────────────── Website settings ─────────────────────────────
+
+// Single row (id = 1). Everything the owner can change without touching code.
+model SiteSetting {
+  id                    Int      @id @default(1)
+  businessName          String   @default("KEZA SPA") @db.VarChar(120)
+  businessCategory      String   @default("Massage & Wellness") @db.VarChar(120)
+  taglineEn             String   @default("Relax Your Body, Refresh Your Mind.") @db.VarChar(200)
+  taglineRw             String   @default("Ruhura Umubiri, Uruhure Ubwenge.") @db.VarChar(200)
+  taglineFr             String   @default("Détendez votre corps, ressourcez votre esprit.") @db.VarChar(200)
+  logoUrl               String?  @db.VarChar(255)
+  // WhatsApp number in international digits only, e.g. 250781292120
+  whatsappNumber        String   @default("250781292120") @db.VarChar(20)
+  phoneNumber           String   @default("250781292120") @db.VarChar(20)
+  email                 String?  @db.VarChar(191)
+  addressEn             String   @default("Kicukiro, near the Chinese restaurant, Kigali, Rwanda") @db.VarChar(255)
+  addressRw             String   @default("Kicukiro, hafi ya resitora y'Abashinwa, Kigali, Rwanda") @db.VarChar(255)
+  addressFr             String   @default("Kicukiro, près du restaurant chinois, Kigali, Rwanda") @db.VarChar(255)
+  mapQuery              String   @default("Kicukiro, Kigali, Rwanda") @db.VarChar(255)
+  mapLink               String?  @db.VarChar(500)
+  latitude              Decimal? @db.Decimal(9, 6)
+  longitude             Decimal? @db.Decimal(9, 6)
+  currency              String   @default("RWF") @db.VarChar(8)
+  facebookUrl           String?  @db.VarChar(255)
+  instagramUrl          String?  @db.VarChar(255)
+  tiktokUrl             String?  @db.VarChar(255)
+  xUrl                  String?  @db.VarChar(255)
+  // Booking rules
+  slotIntervalMinutes   Int      @default(30)
+  defaultDurationMinutes Int     @default(60)
+  spaCapacity           Int      @default(1) // simultaneous appointments at the spa
+  homeCapacity          Int      @default(1) // simultaneous home/hotel appointments
+  minNoticeMinutes      Int      @default(60)
+  maxDaysAhead          Int      @default(60)
+  autoConfirm           Boolean  @default(false)
+  homeServiceEnabled    Boolean  @default(true)
+  homeServiceNoteEn     String?  @db.Text
+  homeServiceNoteRw     String?  @db.Text
+  homeServiceNoteFr     String?  @db.Text
+  updatedAt             DateTime @updatedAt
+}
+
+// Weekly opening hours. dayOfWeek: 0 = Sunday … 6 = Saturday. Times are Kigali "HH:MM"; "24:00" = midnight.
+model OpeningHour {
+  dayOfWeek Int     @id
+  openTime  String  @default("09:00") @db.VarChar(5)
+  closeTime String  @default("24:00") @db.VarChar(5)
+  closed    Boolean @default(false)
+}
+
+// Specific Kigali dates on which no bookings are accepted (holidays, closures).
+model BlockedDate {
+  id        Int      @id @default(autoincrement())
+  date      String   @unique @db.VarChar(10) // YYYY-MM-DD (Kigali)
+  reason    String?  @db.VarChar(200)
+  createdAt DateTime @default(now())
+}
+
+// Home-service transport charge per Kigali district (added on top of the service price).
+model TransportFee {
+  id        Int      @id @default(autoincrement())
+  district  String   @unique @db.VarChar(60)
+  feeRwf    Int      @default(0)
+  active    Boolean  @default(true)
+  sortOrder Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+// ───────────────────────────── Services ─────────────────────────────
+
+model ServiceCategory {
+  id        Int       @id @default(autoincrement())
+  slug      String    @unique @db.VarChar(60)
+  nameEn    String    @db.VarChar(120)
+  nameRw    String    @db.VarChar(120)
+  nameFr    String    @db.VarChar(120)
+  sortOrder Int       @default(0)
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  services  Service[]
+}
+
+model Service {
+  id                   Int             @id @default(autoincrement())
+  slug                 String          @unique @db.VarChar(80)
+  categoryId           Int
+  category             ServiceCategory @relation(fields: [categoryId], references: [id])
+  menuNumber           Int?            // number printed on the original menu, if any
+  nameEn               String          @db.VarChar(120)
+  nameRw               String          @db.VarChar(120)
+  nameFr               String          @db.VarChar(120)
+  descriptionEn        String          @db.Text
+  descriptionRw        String          @db.Text
+  descriptionFr        String          @db.Text
+  priceRwf             Int
+  durationMinutes      Int?            // null = not specified on the menu
+  imageUrl             String?         @db.VarChar(255)
+  active               Boolean         @default(true)
+  featured             Boolean         @default(false)
+  homeServiceAvailable Boolean         @default(true)
+  sortOrder            Int             @default(0)
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+  bookings             Booking[]
+
+  @@index([categoryId, active, sortOrder])
+}
+
+// ───────────────────────────── Customers & bookings ─────────────────────────────
+
+model Customer {
+  id        String    @id @default(cuid())
+  fullName  String    @db.VarChar(120)
+  phone     String    @unique @db.VarChar(20) // normalised international digits
+  email     String?   @db.VarChar(191)
+  notes     String?   @db.Text // internal admin notes
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  bookings  Booking[]
+
+  @@index([fullName])
+  @@index([createdAt])
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+  CANCELLED
+  COMPLETED
+}
+
+enum LocationType {
+  SPA   // at KEZA SPA, Kicukiro
+  HOME  // customer's home
+  HOTEL // hotel or other private location
+}
+
+model Booking {
+  id              String        @id @default(cuid())
+  reference       String        @unique @db.VarChar(16)
+  customerId      String
+  customer        Customer      @relation(fields: [customerId], references: [id])
+  serviceId       Int
+  service         Service       @relation(fields: [serviceId], references: [id])
+  // Snapshots so later price/name edits never change an existing booking
+  serviceName     String        @db.VarChar(120)
+  servicePriceRwf Int
+  transportFeeRwf Int           @default(0)
+  totalPriceRwf   Int
+  durationMinutes Int
+  startAt         DateTime      // UTC
+  endAt           DateTime      // UTC
+  status          BookingStatus @default(PENDING)
+  locationType    LocationType  @default(SPA)
+  district        String?       @db.VarChar(60)
+  sector          String?       @db.VarChar(80)
+  address         String?       @db.VarChar(500)
+  placeName       String?       @db.VarChar(160) // hotel / building name
+  latitude        Decimal?      @db.Decimal(9, 6)
+  longitude       Decimal?      @db.Decimal(9, 6)
+  customerNotes   String?       @db.Text
+  adminNotes      String?       @db.Text
+  language        String        @default("en") @db.VarChar(5)
+  source          String        @default("WEB") @db.VarChar(20)
+  visitorId       String?       @db.VarChar(40) // anonymous analytics id, for conversion reporting
+  paidAmountRwf   Int?          // filled in by admin when payment is actually received
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  events          BookingEvent[]
+
+  @@index([startAt])
+  @@index([status, startAt])
+  @@index([serviceId])
+  @@index([customerId])
+  @@index([locationType, startAt])
+  @@index([createdAt])
+}
+
+model BookingEvent {
+  id         Int            @id @default(autoincrement())
+  bookingId  String
+  booking    Booking        @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  adminId    String?
+  admin      AdminUser?     @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  fromStatus BookingStatus?
+  toStatus   BookingStatus?
+  note       String?        @db.VarChar(500)
+  createdAt  DateTime       @default(now())
+
+  @@index([bookingId])
+}
+
+// ───────────────────────────── Content ─────────────────────────────
+
+model GalleryImage {
+  id         Int      @id @default(autoincrement())
+  url        String   @db.VarChar(255)
+  width      Int?
+  height     Int?
+  captionEn  String?  @db.VarChar(255)
+  captionRw  String?  @db.VarChar(255)
+  captionFr  String?  @db.VarChar(255)
+  featured   Boolean  @default(false) // shown on the homepage
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  @@index([sortOrder])
+}
+
+model Testimonial {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(120)
+  text      String   @db.Text
+  rating    Int      @default(5)
+  language  String   @default("en") @db.VarChar(5)
+  published Boolean  @default(false)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+// Admin-editable overrides of website text. key matches a dictionary key, e.g. "home.introBody".
+model ContentBlock {
+  id        Int      @id @default(autoincrement())
+  key       String   @db.VarChar(120)
+  locale    String   @db.VarChar(5)
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+
+  @@unique([key, locale])
+}
+
+enum MessageStatus {
+  NEW
+  READ
+  ARCHIVED
+}
+
+model ContactMessage {
+  id        Int           @id @default(autoincrement())
+  name      String        @db.VarChar(120)
+  phone     String?       @db.VarChar(20)
+  email     String?       @db.VarChar(191)
+  message   String        @db.Text
+  language  String        @default("en") @db.VarChar(5)
+  status    MessageStatus @default(NEW)
+  createdAt DateTime      @default(now())
+
+  @@index([status, createdAt])
+}
+
+// ───────────────────────────── Visitor analytics ─────────────────────────────
+// Privacy: no IP addresses, names or full user agents are stored. A visitor is a random
+// first-party cookie id; a session ends after 30 minutes of inactivity.
+
+model VisitorSession {
+  id          String         @id @db.VarChar(40)
+  visitorId   String         @db.VarChar(40)
+  startedAt   DateTime       @default(now())
+  lastSeenAt  DateTime       @default(now())
+  kigaliDate  String         @db.VarChar(10) // YYYY-MM-DD of startedAt in Kigali
+  landingPath String         @db.VarChar(255)
+  referrerHost String?       @db.VarChar(191)
+  source      String         @db.VarChar(20) // GOOGLE, FACEBOOK, INSTAGRAM, WHATSAPP, OTHER_SEARCH, OTHER_SOCIAL, REFERRAL, DIRECT
+  device      String         @db.VarChar(10) // MOBILE, TABLET, DESKTOP
+  language    String?        @db.VarChar(5)
+  pageViews   Int            @default(0)
+  events      VisitorEvent[]
+
+  @@index([kigaliDate])
+  @@index([visitorId])
+  @@index([startedAt])
+}
+
+model VisitorEvent {
+  id         BigInt         @id @default(autoincrement())
+  sessionId  String         @db.VarChar(40)
+  session    VisitorSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  visitorId  String         @db.VarChar(40)
+  type       String         @default("PAGEVIEW") @db.VarChar(20) // PAGEVIEW, BOOKING_START, BOOKING_SUBMIT, WHATSAPP_CLICK
+  path       String         @db.VarChar(255)
+  occurredAt DateTime       @default(now())
+  kigaliDate String         @db.VarChar(10)
+  kigaliHour Int
+
+  @@index([kigaliDate, type])
+  @@index([occurredAt])
+  @@index([path])
+  @@index([visitorId])
+  @@index([sessionId])
+}
